@@ -80,6 +80,24 @@ void R3D_GetSkyboxIntensity(float* background, float* ambient, float* reflection
 	if (reflection) *reflection = R3D.env.skyReflectIntensity;
 }
 
+void R3D_SetSkyboxSun(Vector3 dir, Vector3 color, float intensity, float angularRadius, float softness)
+{
+	R3D.env.skySunDir = dir;
+	R3D.env.skySunColor = color;
+	R3D.env.skySunIntensity = intensity;
+	R3D.env.skySunAngularRadius = angularRadius;
+	R3D.env.skySunSoftness = softness;
+}
+
+void R3D_SetSkyboxMoon(Vector3 dir, Vector3 color, float intensity, float angularRadius, float softness)
+{
+	R3D.env.skyMoonDir = dir;
+	R3D.env.skyMoonColor = color;
+	R3D.env.skyMoonIntensity = intensity;
+	R3D.env.skyMoonAngularRadius = angularRadius;
+	R3D.env.skyMoonSoftness = softness;
+}
+
 void R3D_SetSSAO(bool enabled)
 {
 	R3D.env.ssaoEnabled = enabled;

@@ -419,6 +419,9 @@ static TextureCubemap r3d_skybox_generate_prefilter(TextureCubemap sky)
 R3D_Skybox R3D_LoadSkybox(const char* filePath, CubemapLayout layout)
 {
     Image image = LoadImage(filePath);
+    if (!image.data || image.width <= 0 || image.height <= 0) {
+        return (R3D_Skybox){ 0 };
+    }
     R3D_Skybox skybox = R3D_LoadSkyboxFromMemory(image, layout);
     UnloadImage(image);
     return skybox;
@@ -436,6 +439,9 @@ R3D_Skybox R3D_LoadSkyboxFromMemory(Image image, CubemapLayout layout)
 R3D_Skybox R3D_LoadSkyboxPanorama(const char* filePath, int size)
 {
     Image image = LoadImage(filePath);
+    if (!image.data || image.width <= 0 || image.height <= 0) {
+        return (R3D_Skybox){ 0 };
+    }
     R3D_Skybox skybox = R3D_LoadSkyboxPanoramaFromMemory(image, size);
     UnloadImage(image);
     return skybox;

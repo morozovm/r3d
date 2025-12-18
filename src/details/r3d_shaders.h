@@ -118,6 +118,18 @@ typedef struct {
     r3d_shader_uniform_vec4_t uRotation;
     r3d_shader_uniform_float_t uSkyIntensity;
     r3d_shader_uniform_samplerCube_t uCubeSky;
+
+    r3d_shader_uniform_vec3_t uSunDir;
+    r3d_shader_uniform_vec3_t uSunColor;
+    r3d_shader_uniform_float_t uSunIntensity;
+    r3d_shader_uniform_float_t uSunAngularRadius;
+    r3d_shader_uniform_float_t uSunSoftness;
+
+    r3d_shader_uniform_vec3_t uMoonDir;
+    r3d_shader_uniform_vec3_t uMoonColor;
+    r3d_shader_uniform_float_t uMoonIntensity;
+    r3d_shader_uniform_float_t uMoonAngularRadius;
+    r3d_shader_uniform_float_t uMoonSoftness;
 } r3d_shader_raster_skybox_t;
 
 typedef struct {

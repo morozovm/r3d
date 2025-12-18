@@ -1357,6 +1357,18 @@ void r3d_shader_load_raster_skybox(void)
     r3d_shader_get_location(raster.skybox, uSkyIntensity);
     r3d_shader_get_location(raster.skybox, uCubeSky);
 
+    r3d_shader_get_location(raster.skybox, uSunDir);
+    r3d_shader_get_location(raster.skybox, uSunColor);
+    r3d_shader_get_location(raster.skybox, uSunIntensity);
+    r3d_shader_get_location(raster.skybox, uSunAngularRadius);
+    r3d_shader_get_location(raster.skybox, uSunSoftness);
+
+    r3d_shader_get_location(raster.skybox, uMoonDir);
+    r3d_shader_get_location(raster.skybox, uMoonColor);
+    r3d_shader_get_location(raster.skybox, uMoonIntensity);
+    r3d_shader_get_location(raster.skybox, uMoonAngularRadius);
+    r3d_shader_get_location(raster.skybox, uMoonSoftness);
+
     r3d_shader_enable(raster.skybox);
     r3d_shader_set_samplerCube_slot(raster.skybox, uCubeSky, 0);
     r3d_shader_disable();

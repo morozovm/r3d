@@ -2248,6 +2248,30 @@ R3DAPI void R3D_SetSkyboxIntensity(float background, float ambient, float reflec
  */
 R3DAPI void R3D_GetSkyboxIntensity(float* background, float* ambient, float* reflection);
 
+/**
+ * @brief Sets procedural sun disc parameters for the skybox shader.
+ *
+ * If intensity is 0, the disc is effectively disabled.
+ * @param dir Direction from the scene origin to the sun in world space.
+ * @param color RGB color (0..1 per channel).
+ * @param intensity Additive intensity multiplier.
+ * @param angularRadius Disc angular radius in radians.
+ * @param softness Soft edge size in radians.
+ */
+R3DAPI void R3D_SetSkyboxSun(Vector3 dir, Vector3 color, float intensity, float angularRadius, float softness);
+
+/**
+ * @brief Sets procedural moon disc parameters for the skybox shader.
+ *
+ * If intensity is 0, the disc is effectively disabled.
+ * @param dir Direction from the scene origin to the moon in world space.
+ * @param color RGB color (0..1 per channel).
+ * @param intensity Additive intensity multiplier.
+ * @param angularRadius Disc angular radius in radians.
+ * @param softness Soft edge size in radians.
+ */
+R3DAPI void R3D_SetSkyboxMoon(Vector3 dir, Vector3 color, float intensity, float angularRadius, float softness);
+
 // --------------------------------------------
 // ENVIRONMENT: SSAO Config Functions
 // --------------------------------------------

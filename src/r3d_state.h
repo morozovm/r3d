@@ -217,6 +217,19 @@ extern struct R3D_State {
         float skyBackgroundIntensity;   // Intensity of the visible background from the skybox (raster / light passes) 
         float skyAmbientIntensity;      // Intensity of the ambient light from the skybox (light pass)
         float skyReflectIntensity;      // Intensity of reflections from the skybox (light pass)
+
+        // Optional procedural sun/moon discs in the skybox shader
+        Vector3 skySunDir;
+        Vector3 skySunColor;
+        float skySunIntensity;
+        float skySunAngularRadius;
+        float skySunSoftness;
+
+        Vector3 skyMoonDir;
+        Vector3 skyMoonColor;
+        float skyMoonIntensity;
+        float skyMoonAngularRadius;
+        float skyMoonSoftness;
                                         
         bool ssaoEnabled;               // (pre-light pass)
         float ssaoRadius;               // (pre-light pass)

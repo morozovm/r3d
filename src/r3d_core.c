@@ -124,6 +124,19 @@ void R3D_Init(int resWidth, int resHeight, unsigned int flags)
     R3D.env.skyBackgroundIntensity = 1.0f;
     R3D.env.skyAmbientIntensity = 1.0f;
     R3D.env.skyReflectIntensity = 1.0f;
+
+    R3D.env.skySunDir = (Vector3){ 0.0f, 1.0f, 0.0f };
+    R3D.env.skySunColor = (Vector3){ 1.0f, 1.0f, 1.0f };
+    R3D.env.skySunIntensity = 0.0f;
+    R3D.env.skySunAngularRadius = 0.03f;
+    R3D.env.skySunSoftness = 0.02f;
+
+    R3D.env.skyMoonDir = (Vector3){ 0.0f, 1.0f, 0.0f };
+    R3D.env.skyMoonColor = (Vector3){ 0.7f, 0.8f, 1.0f };
+    R3D.env.skyMoonIntensity = 0.0f;
+    R3D.env.skyMoonAngularRadius = 0.03f;
+    R3D.env.skyMoonSoftness = 0.02f;
+
     R3D.env.ssaoEnabled = false;
     R3D.env.ssaoRadius = 0.5f;
     R3D.env.ssaoBias = 0.025f;
@@ -1650,6 +1663,19 @@ void r3d_pass_scene_background(void)
                 r3d_shader_bind_samplerCube(raster.skybox, uCubeSky, R3D.env.sky.cubemap.id);
                 r3d_shader_set_vec4(raster.skybox, uRotation, R3D.env.quatSky);
                 r3d_shader_set_float(raster.skybox, uSkyIntensity, R3D.env.skyBackgroundIntensity);
+
+                r3d_shader_set_vec3(raster.skybox, uSunDir, R3D.env.skySunDir);
+                r3d_shader_set_vec3(raster.skybox, uSunColor, R3D.env.skySunColor);
+                r3d_shader_set_float(raster.skybox, uSunIntensity, R3D.env.skySunIntensity);
+                r3d_shader_set_float(raster.skybox, uSunAngularRadius, R3D.env.skySunAngularRadius);
+                r3d_shader_set_float(raster.skybox, uSunSoftness, R3D.env.skySunSoftness);
+
+                r3d_shader_set_vec3(raster.skybox, uMoonDir, R3D.env.skyMoonDir);
+                r3d_shader_set_vec3(raster.skybox, uMoonColor, R3D.env.skyMoonColor);
+                r3d_shader_set_float(raster.skybox, uMoonIntensity, R3D.env.skyMoonIntensity);
+                r3d_shader_set_float(raster.skybox, uMoonAngularRadius, R3D.env.skyMoonAngularRadius);
+                r3d_shader_set_float(raster.skybox, uMoonSoftness, R3D.env.skyMoonSoftness);
+
                 r3d_shader_set_mat4(raster.skybox, uMatView, R3D.state.transform.view);
                 r3d_shader_set_mat4(raster.skybox, uMatProj, R3D.state.transform.proj);
 
