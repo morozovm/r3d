@@ -175,6 +175,25 @@ void R3D_Init(int resWidth, int resHeight, unsigned int flags)
     R3D.env.brightness = 1.0f;
     R3D.env.contrast = 1.0f;
     R3D.env.saturation = 1.0f;
+    R3D.env.nightDesat = 0.0f;
+    R3D.env.nightLift = 1.0f;
+    R3D.env.nightSpotPos = (Vector3){ 0.0f, 0.0f, 0.0f };
+    R3D.env.nightSpotDir = (Vector3){ 0.0f, -1.0f, 0.0f };
+    R3D.env.nightSpotRange = 0.0f;
+    R3D.env.nightSpotInnerCos = 1.0f;
+    R3D.env.nightSpotOuterCos = 1.0f;
+    R3D.env.nightSpotDesat = 0.0f;
+    R3D.env.nightSpotLift = 0.0f;
+    R3D.env.timeSeconds = 0.0f;
+    R3D.env.waterPlaneY = 0.0f;
+    R3D.env.waterPlaneWidth = 0.0f;
+    R3D.env.waterGladeStrength = 0.0f;
+    R3D.env.waterGladePower = 64.0f;
+    R3D.env.waterGlintStrength = 0.0f;
+    R3D.env.waterGlintThreshold = 0.985f;
+    R3D.env.waterGlintSoftness = 0.01f;
+    R3D.env.waterGlintNoiseScale = 0.5f;
+    R3D.env.waterGlintSpeed = 0.2f;
 
     // Init resolution state
     R3D.state.resolution.width = resWidth;
@@ -1524,6 +1543,16 @@ void r3d_pass_deferred_lights(void)
             r3d_shader_set_mat4(screen.lighting, uMatInvProj, R3D.state.transform.invProj);
             r3d_shader_set_mat4(screen.lighting, uMatInvView, R3D.state.transform.invView);
             r3d_shader_set_vec3(screen.lighting, uViewPosition, R3D.state.transform.viewPos);
+            r3d_shader_set_float(screen.lighting, uTime, R3D.env.timeSeconds);
+            r3d_shader_set_float(screen.lighting, uWaterPlaneY, R3D.env.waterPlaneY);
+            r3d_shader_set_float(screen.lighting, uWaterPlaneWidth, R3D.env.waterPlaneWidth);
+            r3d_shader_set_float(screen.lighting, uWaterGladeStrength, R3D.env.waterGladeStrength);
+            r3d_shader_set_float(screen.lighting, uWaterGladePower, R3D.env.waterGladePower);
+            r3d_shader_set_float(screen.lighting, uWaterGlintStrength, R3D.env.waterGlintStrength);
+            r3d_shader_set_float(screen.lighting, uWaterGlintThreshold, R3D.env.waterGlintThreshold);
+            r3d_shader_set_float(screen.lighting, uWaterGlintSoftness, R3D.env.waterGlintSoftness);
+            r3d_shader_set_float(screen.lighting, uWaterGlintNoiseScale, R3D.env.waterGlintNoiseScale);
+            r3d_shader_set_float(screen.lighting, uWaterGlintSpeed, R3D.env.waterGlintSpeed);
         }
 
         /* --- Calculate lighting contributions --- */
@@ -1940,6 +1969,16 @@ void r3d_pass_scene_forward(void)
             }
 
             r3d_shader_set_vec3(raster.forward, uViewPosition, R3D.state.transform.viewPos);
+            r3d_shader_set_float(raster.forward, uTime, R3D.env.timeSeconds);
+            r3d_shader_set_float(raster.forward, uWaterPlaneY, R3D.env.waterPlaneY);
+            r3d_shader_set_float(raster.forward, uWaterPlaneWidth, R3D.env.waterPlaneWidth);
+            r3d_shader_set_float(raster.forward, uWaterGladeStrength, R3D.env.waterGladeStrength);
+            r3d_shader_set_float(raster.forward, uWaterGladePower, R3D.env.waterGladePower);
+            r3d_shader_set_float(raster.forward, uWaterGlintStrength, R3D.env.waterGlintStrength);
+            r3d_shader_set_float(raster.forward, uWaterGlintThreshold, R3D.env.waterGlintThreshold);
+            r3d_shader_set_float(raster.forward, uWaterGlintSoftness, R3D.env.waterGlintSoftness);
+            r3d_shader_set_float(raster.forward, uWaterGlintNoiseScale, R3D.env.waterGlintNoiseScale);
+            r3d_shader_set_float(raster.forward, uWaterGlintSpeed, R3D.env.waterGlintSpeed);
 
             for (int i = 0; i < R3D.container.aDrawForwardInst.count; i++) {
                 const r3d_drawcall_t* call = r3d_array_at(&R3D.container.aDrawForwardInst, i);
@@ -2226,16 +2265,29 @@ void r3d_pass_post_output(void)
         r3d_shader_enable(screen.output[tonemap]);
         {
             r3d_shader_bind_sampler2D(screen.output[tonemap], uTexColor, R3D.target.scenePp[1]);
+            r3d_shader_bind_sampler2D(screen.output[tonemap], uTexDepth, R3D.target.depthStencil);
 
             r3d_shader_set_float(screen.output[tonemap], uTonemapExposure, R3D.env.tonemapExposure);
             r3d_shader_set_float(screen.output[tonemap], uTonemapWhite, R3D.env.tonemapWhite);
             r3d_shader_set_float(screen.output[tonemap], uBrightness, R3D.env.brightness);
             r3d_shader_set_float(screen.output[tonemap], uContrast, R3D.env.contrast);
             r3d_shader_set_float(screen.output[tonemap], uSaturation, R3D.env.saturation);
+            r3d_shader_set_float(screen.output[tonemap], uNightDesat, R3D.env.nightDesat);
+            r3d_shader_set_float(screen.output[tonemap], uNightLift, R3D.env.nightLift);
+            r3d_shader_set_mat4(screen.output[tonemap], uInvView, R3D.state.transform.invView);
+            r3d_shader_set_mat4(screen.output[tonemap], uInvProj, R3D.state.transform.invProj);
+            r3d_shader_set_vec3(screen.output[tonemap], uNightSpotPos, R3D.env.nightSpotPos);
+            r3d_shader_set_vec3(screen.output[tonemap], uNightSpotDir, R3D.env.nightSpotDir);
+            r3d_shader_set_float(screen.output[tonemap], uNightSpotRange, R3D.env.nightSpotRange);
+            r3d_shader_set_float(screen.output[tonemap], uNightSpotInnerCos, R3D.env.nightSpotInnerCos);
+            r3d_shader_set_float(screen.output[tonemap], uNightSpotOuterCos, R3D.env.nightSpotOuterCos);
+            r3d_shader_set_float(screen.output[tonemap], uNightSpotDesat, R3D.env.nightSpotDesat);
+            r3d_shader_set_float(screen.output[tonemap], uNightSpotLift, R3D.env.nightSpotLift);
 
             r3d_primitive_bind_and_draw_screen();
 
             r3d_shader_unbind_sampler2D(screen.output[tonemap], uTexColor);
+            r3d_shader_unbind_sampler2D(screen.output[tonemap], uTexDepth);
         }
         r3d_shader_disable();
 

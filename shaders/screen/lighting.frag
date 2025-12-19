@@ -57,6 +57,16 @@ uniform Light uLight;
 uniform vec3 uViewPosition;
 uniform mat4 uMatInvProj;
 uniform mat4 uMatInvView;
+uniform float uTime;
+uniform float uWaterPlaneY;
+uniform float uWaterPlaneWidth;
+uniform float uWaterGladeStrength;
+uniform float uWaterGladePower;
+uniform float uWaterGlintStrength;
+uniform float uWaterGlintThreshold;
+uniform float uWaterGlintSoftness;
+uniform float uWaterGlintNoiseScale;
+uniform float uWaterGlintSpeed;
 
 /* === Fragments === */
 
@@ -171,6 +181,28 @@ vec3 GetPositionFromDepth(float depth)
     return (uMatInvView * viewPos).xyz;
 }
 
+float WaterMask(vec3 position, vec3 normal)
+{
+    float plane = 1.0 - smoothstep(0.0, uWaterPlaneWidth, abs(position.y - uWaterPlaneY));
+    float up = smoothstep(0.6, 0.9, normal.y);
+    return plane * up;
+}
+
+float WaterGlint(vec3 position, vec3 N, vec3 V, vec3 L, float NdotH, float NdotL, float NdotV)
+{
+    float t = uTime * uWaterGlintSpeed;
+    float noise1 = M_HashIGN(position.xz * uWaterGlintNoiseScale + t);
+    float noise2 = M_HashIGN(position.xz * (uWaterGlintNoiseScale * 3.7) + vec2(37.2, 11.7) - t * 0.7);
+    float noiseMix = mix(noise1, noise2, 0.35 + 0.35 * sin(uTime * 0.7));
+    float sparkleA = smoothstep(uWaterGlintThreshold, uWaterGlintThreshold + uWaterGlintSoftness, NdotH);
+    float sparkleB = smoothstep(uWaterGlintThreshold - 0.01, uWaterGlintThreshold + uWaterGlintSoftness, NdotH);
+    float sparkle = (0.7 * sparkleA + 0.3 * sparkleB) * noiseMix;
+    vec3 R = reflect(-L, N);
+    float glade = pow(max(dot(R, V), 0.0), uWaterGladePower) * uWaterGladeStrength;
+    float grazing = pow(1.0 - clamp(NdotV, 0.0, 1.0), 2.0);
+    return (glade + sparkle * uWaterGlintStrength) * grazing * NdotL;
+}
+
 /* === Main === */
 
 void main()
@@ -232,6 +264,18 @@ void main()
 
     vec3 specular =  L_Specular(F0, cLdotH, cNdotH, cNdotV, cNdotL, roughness);
     specular *= lightColE * uLight.specular;
+
+    /* Water glint (sunglade/moonglade) */
+
+    if (uLight.type == LIGHT_DIR && uWaterPlaneWidth > 0.0)
+    {
+        float water = WaterMask(position, N);
+        if (water > 0.0)
+        {
+            float glint = WaterGlint(position, N, V, L, cNdotH, cNdotL, cNdotV);
+            specular += lightColE * (glint * water);
+        }
+    }
 
     /* Apply shadow factor in addition to the SSAO if the light casts shadows */
 

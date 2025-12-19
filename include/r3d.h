@@ -3076,6 +3076,90 @@ R3DAPI void R3D_SetSaturation(float value);
  */
 R3DAPI float R3D_GetSaturation(void);
 
+/**
+ * @brief Sets the night desaturation amount.
+ *
+ * This function blends the final image toward grayscale for night grading.
+ *
+ * @param value The desaturation amount (0 = none, 1 = grayscale).
+ *
+ * Default: 0.0
+ */
+R3DAPI void R3D_SetNightDesat(float value);
+
+/**
+ * @brief Gets the current night desaturation amount.
+ *
+ * @return The night desaturation value.
+ */
+R3DAPI float R3D_GetNightDesat(void);
+
+/**
+ * @brief Sets the night lift (darkening) amount.
+ *
+ * This function scales the final image for night grading.
+ *
+ * @param value The lift amount (0 = black, 1 = unchanged).
+ *
+ * Default: 1.0
+ */
+R3DAPI void R3D_SetNightLift(float value);
+
+/**
+ * @brief Gets the current night lift amount.
+ *
+ * @return The night lift value.
+ */
+R3DAPI float R3D_GetNightLift(void);
+
+/**
+ * @brief Sets the night spot grading cone parameters.
+ *
+ * @param pos World position of the cone origin.
+ * @param dir World direction of the cone (normalized).
+ * @param range Maximum cone range (0 disables).
+ * @param innerDegrees Inner cone angle in degrees.
+ * @param outerDegrees Outer cone angle in degrees.
+ */
+R3DAPI void R3D_SetNightSpot(Vector3 pos, Vector3 dir, float range, float innerDegrees, float outerDegrees);
+
+/**
+ * @brief Sets how much the night grading is reduced inside the cone.
+ *
+ * @param desatRemove Amount of desaturation to remove (0..1).
+ * @param liftRestore Amount of lift to restore toward 1 (0..1).
+ */
+R3DAPI void R3D_SetNightSpotGrade(float desatRemove, float liftRestore);
+
+/**
+ * @brief Sets the time in seconds for animated shader effects.
+ *
+ * @param seconds Time value in seconds.
+ */
+R3DAPI void R3D_SetTimeSeconds(float seconds);
+
+/**
+ * @brief Configures the water plane used to drive water glint effects.
+ *
+ * @param y World-space water plane height.
+ * @param width Vertical falloff range around the plane.
+ */
+R3DAPI void R3D_SetWaterPlane(float y, float width);
+
+/**
+ * @brief Configures water glint/glade effect parameters.
+ *
+ * @param gladeStrength Base glade intensity.
+ * @param gladePower Specular power for the glade (higher = tighter).
+ * @param glintStrength Sparkle intensity.
+ * @param glintThreshold N·H threshold for sparkles.
+ * @param glintSoftness Soft threshold width for sparkles.
+ * @param glintNoiseScale Noise scale in world space.
+ * @param glintSpeed Noise scroll speed.
+ */
+R3DAPI void R3D_SetWaterGlint(float gladeStrength, float gladePower, float glintStrength, float glintThreshold,
+                             float glintSoftness, float glintNoiseScale, float glintSpeed);
+
 /** @} */ // end of Environment
 
 /**

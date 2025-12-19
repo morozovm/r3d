@@ -1300,6 +1300,16 @@ void r3d_shader_load_raster_forward(void)
     r3d_shader_get_location(raster.forward, uAlphaCutoff);
     r3d_shader_get_location(raster.forward, uViewPosition);
     r3d_shader_get_location(raster.forward, uFar);
+    r3d_shader_get_location(raster.forward, uTime);
+    r3d_shader_get_location(raster.forward, uWaterPlaneY);
+    r3d_shader_get_location(raster.forward, uWaterPlaneWidth);
+    r3d_shader_get_location(raster.forward, uWaterGladeStrength);
+    r3d_shader_get_location(raster.forward, uWaterGladePower);
+    r3d_shader_get_location(raster.forward, uWaterGlintStrength);
+    r3d_shader_get_location(raster.forward, uWaterGlintThreshold);
+    r3d_shader_get_location(raster.forward, uWaterGlintSoftness);
+    r3d_shader_get_location(raster.forward, uWaterGlintNoiseScale);
+    r3d_shader_get_location(raster.forward, uWaterGlintSpeed);
 
     r3d_shader_enable(raster.forward);
 
@@ -1547,6 +1557,16 @@ void r3d_shader_load_screen_lighting(void)
     r3d_shader_get_location(screen.lighting, uViewPosition);
     r3d_shader_get_location(screen.lighting, uMatInvProj);
     r3d_shader_get_location(screen.lighting, uMatInvView);
+    r3d_shader_get_location(screen.lighting, uTime);
+    r3d_shader_get_location(screen.lighting, uWaterPlaneY);
+    r3d_shader_get_location(screen.lighting, uWaterPlaneWidth);
+    r3d_shader_get_location(screen.lighting, uWaterGladeStrength);
+    r3d_shader_get_location(screen.lighting, uWaterGladePower);
+    r3d_shader_get_location(screen.lighting, uWaterGlintStrength);
+    r3d_shader_get_location(screen.lighting, uWaterGlintThreshold);
+    r3d_shader_get_location(screen.lighting, uWaterGlintSoftness);
+    r3d_shader_get_location(screen.lighting, uWaterGlintNoiseScale);
+    r3d_shader_get_location(screen.lighting, uWaterGlintSpeed);
 
     r3d_shader_get_location(screen.lighting, uLight.matVP);
     r3d_shader_get_location(screen.lighting, uLight.shadowMap);
@@ -1705,14 +1725,27 @@ void r3d_shader_load_screen_output(R3D_Tonemap tonemap)
     RL_FREE(fsCode);
 
     r3d_shader_get_location(screen.output[tonemap], uTexColor);
+    r3d_shader_get_location(screen.output[tonemap], uTexDepth);
     r3d_shader_get_location(screen.output[tonemap], uTonemapExposure);
     r3d_shader_get_location(screen.output[tonemap], uTonemapWhite);
     r3d_shader_get_location(screen.output[tonemap], uBrightness);
     r3d_shader_get_location(screen.output[tonemap], uContrast);
     r3d_shader_get_location(screen.output[tonemap], uSaturation);
+    r3d_shader_get_location(screen.output[tonemap], uNightDesat);
+    r3d_shader_get_location(screen.output[tonemap], uNightLift);
+    r3d_shader_get_location(screen.output[tonemap], uInvView);
+    r3d_shader_get_location(screen.output[tonemap], uInvProj);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotPos);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotDir);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotRange);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotInnerCos);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotOuterCos);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotDesat);
+    r3d_shader_get_location(screen.output[tonemap], uNightSpotLift);
 
     r3d_shader_enable(screen.output[tonemap]);
     r3d_shader_set_sampler2D_slot(screen.output[tonemap], uTexColor, 0);
+    r3d_shader_set_sampler2D_slot(screen.output[tonemap], uTexDepth, 1);
     r3d_shader_disable();
 }
 

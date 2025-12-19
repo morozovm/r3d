@@ -80,6 +80,16 @@ uniform Light uLights[LIGHT_FORWARD_COUNT];
 uniform float uAlphaCutoff;
 uniform vec3 uViewPosition;
 uniform float uFar;
+uniform float uTime;
+uniform float uWaterPlaneY;
+uniform float uWaterPlaneWidth;
+uniform float uWaterGladeStrength;
+uniform float uWaterGladePower;
+uniform float uWaterGlintStrength;
+uniform float uWaterGlintThreshold;
+uniform float uWaterGlintSoftness;
+uniform float uWaterGlintNoiseScale;
+uniform float uWaterGlintSpeed;
 
 /* === Constants === */
 
@@ -103,6 +113,27 @@ layout(location = 1) out vec4 FragAlbedo;
 layout(location = 2) out vec4 FragNormal;
 layout(location = 3) out vec4 FragORM;
 
+float WaterMask(vec3 position, vec3 normal)
+{
+    float plane = 1.0 - smoothstep(0.0, uWaterPlaneWidth, abs(position.y - uWaterPlaneY));
+    float up = smoothstep(0.6, 0.9, normal.y);
+    return plane * up;
+}
+
+float WaterGlint(vec3 position, vec3 N, vec3 V, vec3 L, float NdotH, float NdotL, float NdotV)
+{
+    float t = uTime * uWaterGlintSpeed;
+    float noise1 = M_HashIGN(position.xz * uWaterGlintNoiseScale + t);
+    float noise2 = M_HashIGN(position.xz * (uWaterGlintNoiseScale * 3.7) + vec2(37.2, 11.7) - t * 0.7);
+    float noiseMix = mix(noise1, noise2, 0.35 + 0.35 * sin(uTime * 0.7));
+    float sparkleA = smoothstep(uWaterGlintThreshold, uWaterGlintThreshold + uWaterGlintSoftness, NdotH);
+    float sparkleB = smoothstep(uWaterGlintThreshold - 0.01, uWaterGlintThreshold + uWaterGlintSoftness, NdotH);
+    float sparkle = (0.7 * sparkleA + 0.3 * sparkleB) * noiseMix;
+    vec3 R = reflect(-L, N);
+    float glade = pow(max(dot(R, V), 0.0), uWaterGladePower) * uWaterGladeStrength;
+    float grazing = pow(1.0 - clamp(NdotV, 0.0, 1.0), 2.0);
+    return (glade + sparkle * uWaterGlintStrength) * grazing * NdotL;
+}
 /* === Shadow functions === */
 
 float ShadowOmni(int i, float cNdotL)
@@ -275,6 +306,18 @@ void main()
 
         vec3 specLight =  L_Specular(F0, cLdotH, cNdotH, cNdotV, cNdotL, roughness);
         specLight *= lightColE * light.specular;
+
+        /* Water glint (sunglade/moonglade) */
+
+        if (light.type == LIGHT_DIR && uWaterPlaneWidth > 0.0)
+        {
+            float water = WaterMask(vPosition, N);
+            if (water > 0.0)
+            {
+                float glint = WaterGlint(vPosition, N, V, L, cNdotH, cNdotL, cNdotV);
+                specLight += lightColE * (glint * water);
+            }
+        }
 
         /* Apply shadow factor if the light casts shadows */
 

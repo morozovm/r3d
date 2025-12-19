@@ -18,6 +18,7 @@
  */
 
 #include "r3d.h"
+#include <math.h>
 
 #include "./r3d_state.h"
 #include <raymath.h>
@@ -494,6 +495,67 @@ void R3D_SetSaturation(float value)
 float R3D_GetSaturation(void)
 {
 	return R3D.env.saturation;
+}
+
+void R3D_SetNightDesat(float value)
+{
+	R3D.env.nightDesat = Clamp(value, 0.0f, 1.0f);
+}
+
+float R3D_GetNightDesat(void)
+{
+	return R3D.env.nightDesat;
+}
+
+void R3D_SetNightLift(float value)
+{
+	R3D.env.nightLift = Clamp(value, 0.0f, 1.0f);
+}
+
+float R3D_GetNightLift(void)
+{
+	return R3D.env.nightLift;
+}
+
+void R3D_SetNightSpot(Vector3 pos, Vector3 dir, float range, float innerDegrees, float outerDegrees)
+{
+	R3D.env.nightSpotPos = pos;
+	R3D.env.nightSpotDir = Vector3Normalize(dir);
+	R3D.env.nightSpotRange = fmaxf(0.0f, range);
+
+	float innerCos = cosf(DEG2RAD * innerDegrees);
+	float outerCos = cosf(DEG2RAD * outerDegrees);
+	R3D.env.nightSpotInnerCos = fmaxf(innerCos, outerCos);
+	R3D.env.nightSpotOuterCos = fminf(innerCos, outerCos);
+}
+
+void R3D_SetNightSpotGrade(float desatRemove, float liftRestore)
+{
+	R3D.env.nightSpotDesat = Clamp(desatRemove, 0.0f, 1.0f);
+	R3D.env.nightSpotLift = Clamp(liftRestore, 0.0f, 1.0f);
+}
+
+void R3D_SetTimeSeconds(float seconds)
+{
+	R3D.env.timeSeconds = seconds;
+}
+
+void R3D_SetWaterPlane(float y, float width)
+{
+	R3D.env.waterPlaneY = y;
+	R3D.env.waterPlaneWidth = fmaxf(0.0f, width);
+}
+
+void R3D_SetWaterGlint(float gladeStrength, float gladePower, float glintStrength, float glintThreshold,
+                       float glintSoftness, float glintNoiseScale, float glintSpeed)
+{
+	R3D.env.waterGladeStrength = fmaxf(0.0f, gladeStrength);
+	R3D.env.waterGladePower = fmaxf(1.0f, gladePower);
+	R3D.env.waterGlintStrength = fmaxf(0.0f, glintStrength);
+	R3D.env.waterGlintThreshold = Clamp(glintThreshold, 0.0f, 1.0f);
+	R3D.env.waterGlintSoftness = fmaxf(0.0f, glintSoftness);
+	R3D.env.waterGlintNoiseScale = fmaxf(0.0f, glintNoiseScale);
+	R3D.env.waterGlintSpeed = glintSpeed;
 }
 
 void R3D_SetDofMode(R3D_Dof mode)

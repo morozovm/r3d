@@ -228,6 +228,16 @@ typedef struct {
     r3d_shader_uniform_float_t uAlphaCutoff;
     r3d_shader_uniform_vec3_t uViewPosition;
     r3d_shader_uniform_float_t uFar;
+    r3d_shader_uniform_float_t uTime;
+    r3d_shader_uniform_float_t uWaterPlaneY;
+    r3d_shader_uniform_float_t uWaterPlaneWidth;
+    r3d_shader_uniform_float_t uWaterGladeStrength;
+    r3d_shader_uniform_float_t uWaterGladePower;
+    r3d_shader_uniform_float_t uWaterGlintStrength;
+    r3d_shader_uniform_float_t uWaterGlintThreshold;
+    r3d_shader_uniform_float_t uWaterGlintSoftness;
+    r3d_shader_uniform_float_t uWaterGlintNoiseScale;
+    r3d_shader_uniform_float_t uWaterGlintSpeed;
 } r3d_shader_raster_forward_t;
 
 typedef struct {
@@ -303,6 +313,16 @@ typedef struct {
     r3d_shader_uniform_vec3_t uViewPosition;
     r3d_shader_uniform_mat4_t uMatInvProj;
     r3d_shader_uniform_mat4_t uMatInvView;
+    r3d_shader_uniform_float_t uTime;
+    r3d_shader_uniform_float_t uWaterPlaneY;
+    r3d_shader_uniform_float_t uWaterPlaneWidth;
+    r3d_shader_uniform_float_t uWaterGladeStrength;
+    r3d_shader_uniform_float_t uWaterGladePower;
+    r3d_shader_uniform_float_t uWaterGlintStrength;
+    r3d_shader_uniform_float_t uWaterGlintThreshold;
+    r3d_shader_uniform_float_t uWaterGlintSoftness;
+    r3d_shader_uniform_float_t uWaterGlintNoiseScale;
+    r3d_shader_uniform_float_t uWaterGlintSpeed;
 } r3d_shader_screen_lighting_t;
 
 typedef struct {
@@ -375,11 +395,23 @@ typedef struct {
 typedef struct {
     unsigned int id;
     r3d_shader_uniform_sampler2D_t uTexColor;
+    r3d_shader_uniform_sampler2D_t uTexDepth;
     r3d_shader_uniform_float_t uTonemapExposure;
     r3d_shader_uniform_float_t uTonemapWhite;
     r3d_shader_uniform_float_t uBrightness;
     r3d_shader_uniform_float_t uContrast;
     r3d_shader_uniform_float_t uSaturation;
+    r3d_shader_uniform_float_t uNightDesat;
+    r3d_shader_uniform_float_t uNightLift;
+    r3d_shader_uniform_mat4_t uInvView;
+    r3d_shader_uniform_mat4_t uInvProj;
+    r3d_shader_uniform_vec3_t uNightSpotPos;
+    r3d_shader_uniform_vec3_t uNightSpotDir;
+    r3d_shader_uniform_float_t uNightSpotRange;
+    r3d_shader_uniform_float_t uNightSpotInnerCos;
+    r3d_shader_uniform_float_t uNightSpotOuterCos;
+    r3d_shader_uniform_float_t uNightSpotDesat;
+    r3d_shader_uniform_float_t uNightSpotLift;
 } r3d_shader_screen_output_t;
 
 typedef struct {

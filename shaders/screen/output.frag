@@ -30,11 +30,23 @@ noperspective in vec2 vTexCoord;
 /* === Uniforms === */
 
 uniform sampler2D uTexColor;        //< Scene color texture
+uniform sampler2D uTexDepth;        //< Scene depth texture
 uniform float uTonemapExposure;     //< Tonemap exposure
 uniform float uTonemapWhite;        //< Tonemap white point, not used with AGX
 uniform float uBrightness;          //< Brightness adjustment
 uniform float uContrast;            //< Contrast adjustment
 uniform float uSaturation;          //< Saturation adjustment
+uniform float uNightDesat;          //< Night desaturation (0 = none, 1 = grayscale)
+uniform float uNightLift;           //< Night lift (0 = black, 1 = unchanged)
+uniform mat4 uInvView;              //< Inverse view matrix
+uniform mat4 uInvProj;              //< Inverse projection matrix
+uniform vec3 uNightSpotPos;         //< Night spot position (world)
+uniform vec3 uNightSpotDir;         //< Night spot direction (world)
+uniform float uNightSpotRange;      //< Night spot range
+uniform float uNightSpotInnerCos;   //< Night spot inner cone (cos)
+uniform float uNightSpotOuterCos;   //< Night spot outer cone (cos)
+uniform float uNightSpotDesat;      //< Night desat removal (0..1)
+uniform float uNightSpotLift;       //< Night lift restore (0..1)
 
 /* === Fragments === */
 
@@ -192,6 +204,39 @@ vec3 Adjustments(vec3 color, float brightness, float contrast, float saturation)
     return color;
 }
 
+vec3 NightLook(vec3 color, float desat, float lift)
+{
+    vec3 gray = vec3(dot(vec3(1.0), color) * 0.33333);
+    color = mix(color, gray, desat);
+    color = mix(vec3(0.0), color, lift);
+
+    return color;
+}
+
+float NightSpotMask(vec2 uv)
+{
+    if (uNightSpotRange <= 0.0) return 0.0;
+
+    float depth = texture(uTexDepth, uv).r;
+    if (depth >= 1.0) return 0.0;
+
+    vec4 clip = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    vec4 view = uInvProj * clip;
+    view /= view.w;
+    vec4 world = uInvView * view;
+
+    vec3 toPoint = world.xyz - uNightSpotPos;
+    float dist = length(toPoint);
+    if (dist <= 0.0001) return 1.0;
+
+    float distAtt = clamp(1.0 - (dist / uNightSpotRange), 0.0, 1.0);
+    vec3 dir = normalize(toPoint);
+    float cosTheta = dot(normalize(uNightSpotDir), dir);
+    float spot = smoothstep(uNightSpotOuterCos, uNightSpotInnerCos, cosTheta);
+
+    return spot * distAtt;
+}
+
 vec3 Debanding(vec3 color)
 {
     float ditherStrength = 255.0; // lower is stronger
@@ -215,6 +260,13 @@ void main()
 
     color = Tonemapping(color, uTonemapExposure, uTonemapWhite);
     color = Adjustments(color, uBrightness, uContrast, uSaturation);
+
+    float spot = NightSpotMask(vTexCoord);
+    float desatTarget = uNightDesat * (1.0 - uNightSpotDesat);
+    float liftTarget = mix(uNightLift, 1.0, uNightSpotLift);
+    float desat = mix(uNightDesat, desatTarget, spot);
+    float lift = mix(uNightLift, liftTarget, spot);
+    color = NightLook(color, desat, lift);
     color = Debanding(color);
 
     FragColor = vec4(LinearToSRGB(color), 1.0);
